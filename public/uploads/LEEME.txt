@@ -1,0 +1,1 @@
+Imágenes subidas desde el panel (cada una registrada en src/data/provenance.json).
