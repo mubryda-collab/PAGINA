@@ -1,6 +1,6 @@
 # GuíaPráctica México
 
-Portal editorial en español (México) de recetas económicas, cocina de diario, celebraciones y organización de comidas. Astro + TypeScript + Tailwind CSS 4, sitio estático + una Cloudflare Pages Function para el panel.
+Portal editorial en español (México) de recetas económicas, cocina de diario, celebraciones y organización de comidas. Astro + TypeScript + Tailwind CSS 4, sitio estático + un Cloudflare Worker para el panel.
 
 > **Estado honesto:** el sitio compila, pasa 33 pruebas automáticas y el script de verificación. **NO se ha probado**: en un navegador real / móvil, en Cloudflare Pages, con una cuenta de GitHub real desde el panel, con la API de Claude real, ni con AdSense/GA4 reales. Ver [Limitaciones](#limitaciones-reales).
 
@@ -27,19 +27,21 @@ npm run verify     # control de calidad sobre dist/
 npm run backup     # zip del contenido en backups/
 ```
 
-## Despliegue en producción (GitHub + Cloudflare Pages, plan gratuito)
+## Despliegue en producción (GitHub + Cloudflare Workers, plan gratuito)
 
-1. **Sube el proyecto** al repositorio de GitHub (rama `main`).
-2. En Cloudflare: *Workers & Pages → Create → Pages → Connect to Git* y elige el repo.
-3. Configuración de compilación: **Framework preset:** Astro · **Build command:** `npm run build` · **Output directory:** `dist` · **Variable** `NODE_VERSION=22`.
-4. En *Settings → Environment variables* añade (ver `.env.example`):
-   - Públicas: `SITE_URL` (tu dominio final), `PUBLIC_CONTACT_EMAIL`, y las de AdSense/GA4 cuando las tengas.
-   - **Secretas (tipo "Secret")**: `ADMIN_PASSWORD`, `SESSION_SECRET` (32+ caracteres aleatorios), `GITHUB_TOKEN`, `GITHUB_REPO` (`usuario/repo`), `GITHUB_BRANCH` (`main`), y opcionalmente `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`.
-5. **GITHUB_TOKEN**: en GitHub → Settings → Developer settings → *Fine-grained tokens*; limita el acceso solo a este repositorio y da permiso **Contents: Read and write**. Cada guardado en el panel crea un commit y Cloudflare reconstruye el sitio solo.
-6. **Dominio propio**: Pages → Custom domains → Set up a domain; actualiza `SITE_URL` y vuelve a desplegar.
-7. **Search Console**: añade la propiedad, copia el contenido del meta de verificación en `PUBLIC_SEARCH_CONSOLE_TOKEN` y envía `https://tudominio.com/sitemap-index.xml`.
+El proyecto está preparado para **Workers con assets estáticos** (`wrangler.jsonc`, servicio llamado `pagina`). El sitio se sirve desde `dist/` y solo `/api/admin/*` ejecuta código (`src/worker.ts`).
+
+1. **Sube el proyecto** al repositorio de GitHub (rama `main`, con `package.json` en la raíz).
+2. En Cloudflare, en el servicio `pagina` → *Settings → Build*: **Build command** `npm run build` · **Deploy command** `npx wrangler deploy` · **Root directory** `/`.
+3. **Variables de compilación** (*Settings → Build → Variables and secrets*): `NODE_VERSION=22`, `SITE_URL` (tu dominio final), `PUBLIC_CONTACT_EMAIL` y, cuando las tengas, las `PUBLIC_*` de AdSense/GA4. **Las `PUBLIC_*` deben ir aquí**, porque se aplican al compilar.
+4. **Variables de ejecución** (*Settings → Variables and secrets*, tipo **Secret**): `ADMIN_PASSWORD`, `SESSION_SECRET` (32+ caracteres), `GITHUB_TOKEN`, `GITHUB_REPO` (`mubryda-collab/PAGINA`), `GITHUB_BRANCH` (`main`) y, opcional, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`.
+5. **GITHUB_TOKEN** (para que el panel guarde artículos): GitHub → Settings → Developer settings → *Fine-grained tokens*; solo este repositorio y permiso **Contents: Read and write**. Cada guardado crea un commit y Cloudflare vuelve a compilar.
+6. **Dominio propio**: servicio → *Settings → Domains & Routes → Add*; luego actualiza `SITE_URL` y vuelve a desplegar.
+7. **Search Console**: añade la propiedad, pon el token del meta en `PUBLIC_SEARCH_CONSOLE_TOKEN` y envía `https://tudominio.com/sitemap-index.xml`.
 
 Generar un `SESSION_SECRET`: `openssl rand -base64 48`.
+
+> Si prefieres **Cloudflare Pages** en lugar de Workers, el panel necesitaría una carpeta `functions/` (no incluida). Esta versión está validada solo con `wrangler deploy --dry-run`, no con un despliegue real.
 
 ## Panel de administración
 
@@ -88,7 +90,7 @@ Los 13 artículos son borradores **escritos con ayuda de IA**, de cocina casera,
 ## Limitaciones reales
 
 - Interfaz no probada en navegador ni en móvil (diseño responsive hecho por código, sin verificación visual).
-- Panel y API probados solo con un GitHub y una API de Claude **simulados**; falta una prueba real en Cloudflare.
+- Panel y API probados solo con un GitHub y una API de Claude **simulados**; el Worker solo se validó con `wrangler deploy --dry-run`.
 - La página `/admin` es estática y pública (sin secretos); la API exige sesión.
 - AdSense, GA4 y Search Console requieren tus cuentas; nada está conectado.
 - Sin imágenes fotográficas; para mejorar SEO/engagement sube fotos propias.

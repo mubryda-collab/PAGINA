@@ -24,7 +24,8 @@
   },
   "devDependencies": {
     "sharp": "^0.35.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": ">=22"
