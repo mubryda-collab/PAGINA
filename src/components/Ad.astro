@@ -1,0 +1,15 @@
+---
+import { SITE } from '../lib/site';
+// Componente centralizado de anuncios. No renderiza NADA si los anuncios están desactivados
+// o si falta el ID del bloque (no se simulan anuncios ni se inventan códigos).
+type Position = 'top' | 'inarticle' | 'end' | 'sidebar';
+const { position, class: cls = '' } = Astro.props as { position: Position; class?: string };
+const slot = SITE.ads.slots[position];
+const show = SITE.ads.enabled && !!slot;
+---
+{show && (
+  <aside class={`ad-wrap my-6 text-center ${cls}`} aria-label="Publicidad" data-ad-position={position}>
+    <p class="text-[11px] uppercase tracking-widest text-stone-500 mb-1">Publicidad</p>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={SITE.ads.client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+)}

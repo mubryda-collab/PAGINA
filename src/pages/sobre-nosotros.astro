@@ -1,0 +1,19 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { L } from '../lib/legal';
+---
+<LegalPage title="Quiénes somos e información editorial" description="Qué es GuíaPráctica México, cómo elaboramos el contenido, cómo usamos la inteligencia artificial y cómo corregimos errores." path="/sobre-nosotros">
+  <h2>Qué es este sitio</h2>
+  <p>GuíaPráctica México es un portal editorial de cocina cotidiana, recetas económicas, celebraciones y organización de comidas para hogares en México. Edita: <strong>{L.responsable}</strong>.</p>
+  <h2>Cómo elaboramos el contenido</h2>
+  <ul>
+    <li>Cada artículo pasa por estados: borrador, aprobado y publicado. Nada se publica sin aprobación humana.</li>
+    <li>Cuando usamos herramientas de inteligencia artificial, es solo para generar <strong>borradores</strong> que una persona revisa, corrige y aprueba.</li>
+    <li>No inventamos fuentes, experiencias personales ni datos. Si un artículo cita fuentes, aparecen al final.</li>
+    <li>Las recetas y cantidades son orientativas y de cocina casera.</li>
+  </ul>
+  <h2>Correcciones</h2>
+  <p>Si encuentras un error, escríbenos desde <a href="/contacto">Contacto</a>. Indicamos la fecha de «Actualizado» en los artículos que se modifican.</p>
+  <h2>Publicidad e independencia</h2>
+  <p>Consulta nuestra <a href="/politica-de-publicidad">política de publicidad</a>.</p>
+</LegalPage>

@@ -1,0 +1,10 @@
+[
+  { "slug": "recetas-economicas", "name": "Recetas económicas", "description": "Platillos mexicanos que rinden y cuidan tu bolsillo.", "emoji": "💸", "color": "#c2410c" },
+  { "slug": "comidas-faciles", "name": "Comidas fáciles", "description": "Comidas del día a día sin complicaciones.", "emoji": "🍲", "color": "#b45309" },
+  { "slug": "desayunos", "name": "Desayunos", "description": "Ideas para empezar el día con buen pie.", "emoji": "🍳", "color": "#a16207" },
+  { "slug": "postres", "name": "Postres", "description": "Dulces caseros para cualquier ocasión.", "emoji": "🍮", "color": "#be185d" },
+  { "slug": "cenas-familiares", "name": "Cenas familiares", "description": "Cenas ligeras o contundentes para compartir.", "emoji": "🌙", "color": "#4338ca" },
+  { "slug": "navidad-y-ano-nuevo", "name": "Navidad y Año Nuevo", "description": "Cenas y planeación para las fiestas de fin de año.", "emoji": "🎄", "color": "#15803d" },
+  { "slug": "posadas-y-celebraciones", "name": "Posadas y celebraciones", "description": "Cómo organizar posadas, fiestas y reuniones.", "emoji": "🎉", "color": "#7e22ce" },
+  { "slug": "organizacion-de-comidas", "name": "Organización de comidas", "description": "Menús, compras y presupuesto para toda la semana.", "emoji": "🗓️", "color": "#0f766e" }
+]

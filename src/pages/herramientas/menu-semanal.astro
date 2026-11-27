@@ -1,0 +1,39 @@
+---
+import ToolShell from '../../components/ToolShell.astro';
+---
+<ToolShell title="Generador de menú semanal" description="Propone un menú variado con tope de costo y proteínas que quieras evitar. Puedes regenerarlo las veces que quieras." path="/herramientas/menu-semanal">
+  <form id="f" class="grid sm:grid-cols-2 gap-4" novalidate>
+    <div><label class="label" for="days">Días</label><select class="field" id="days"><option>3</option><option>5</option><option selected>7</option></select></div>
+    <div><label class="label" for="cost">Tope de costo por platillo</label><select class="field" id="cost"><option value="1">Muy económico</option><option value="2" selected>Económico</option><option value="3">Sin tope</option></select></div>
+    <fieldset class="sm:col-span-2"><legend class="label">Comidas a incluir</legend>
+      <label class="mr-4"><input type="checkbox" name="meal" value="desayuno" checked /> Desayuno</label>
+      <label class="mr-4"><input type="checkbox" name="meal" value="comida" checked /> Comida</label>
+      <label><input type="checkbox" name="meal" value="cena" checked /> Cena</label></fieldset>
+    <fieldset class="sm:col-span-2"><legend class="label">Evitar</legend>
+      <label class="mr-4"><input type="checkbox" name="avoid" value="res" /> Res</label>
+      <label class="mr-4"><input type="checkbox" name="avoid" value="cerdo" /> Cerdo</label>
+      <label class="mr-4"><input type="checkbox" name="avoid" value="pollo" /> Pollo</label>
+      <label class="mr-4"><input type="checkbox" name="avoid" value="pescado" /> Pescado</label>
+      <label><input type="checkbox" name="avoid" value="huevo" /> Huevo</label></fieldset>
+    <div class="sm:col-span-2"><button id="regen" type="button" class="btn btn-primary">🔀 Generar otro menú</button></div>
+  </form>
+  <div id="out" class="mt-6 overflow-x-auto" aria-live="polite"></div>
+  <p class="text-xs text-stone-500 mt-3">Son sugerencias generales de cocina casera: revisa alergias, necesidades de salud y gustos de tu familia.</p>
+  <script>
+    import { weeklyMenu } from '../../lib/calc';
+    const f = document.getElementById('f') as HTMLFormElement; const out = document.getElementById('out')!;
+    const vals = (n: string) => [...f.querySelectorAll<HTMLInputElement>(`input[name=${n}]:checked`)].map((i) => i.value);
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    let seed = Math.floor(Math.random() * 1e9);
+    function run() {
+      const meals = vals('meal') as any[];
+      if (!meals.length) { out.innerHTML = '<p>Elige al menos una comida.</p>'; return; }
+      const menu = weeklyMenu({ days: +(f.querySelector('#days') as HTMLSelectElement).value, maxCost: +(f.querySelector('#cost') as HTMLSelectElement).value as 1 | 2 | 3, includeMeals: meals, avoid: vals('avoid') as any[], seed });
+      out.innerHTML = `<table class="w-full text-sm"><thead><tr class="text-left"><th class="py-2">Día</th>${meals.map((m) => `<th class="py-2 capitalize">${m}</th>`).join('')}</tr></thead><tbody>` +
+        menu.map((d) => `<tr class="border-t align-top"><td class="py-2 font-semibold pr-3">${d.day}</td>${d.meals.map((x) => `<td class="py-2 pr-3">${x.dish.href ? `<a class="underline text-chile" href="${x.dish.href}">${esc(x.dish.name)}</a>` : esc(x.dish.name)}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+    }
+    f.addEventListener('change', run);
+    document.getElementById('regen')!.addEventListener('click', () => { seed = Math.floor(Math.random() * 1e9); run(); });
+    run();
+  </script>
+</ToolShell>

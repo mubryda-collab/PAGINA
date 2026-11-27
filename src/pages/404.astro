@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Página no encontrada" description="La página que buscas no existe o cambió de lugar." noindex>
+  <div class="max-w-xl mx-auto px-4 py-20 text-center">
+    <p class="text-6xl" aria-hidden="true">🌮</p>
+    <h1 class="font-serif text-3xl mt-4 text-chile-osc">No encontramos esa página</h1>
+    <p class="mt-2 text-stone-700">Quizá cambió de lugar. Prueba buscando o volviendo al inicio.</p>
+    <div class="mt-6 flex gap-3 justify-center"><a class="btn btn-primary" href="/">Inicio</a><a class="btn btn-ghost" href="/buscar">Buscar</a></div>
+  </div>
+</Layout>

@@ -1,0 +1,32 @@
+{
+  "name": "guiapractica-mexico",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "backup": "node scripts/backup.mjs",
+    "verify": "node scripts/verify.mjs",
+    "prebuild": "node scripts/make-og.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "dompurify": "^3.5.0",
+    "marked": "^18.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

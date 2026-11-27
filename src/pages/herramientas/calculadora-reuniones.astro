@@ -1,0 +1,28 @@
+---
+import ToolShell from '../../components/ToolShell.astro';
+---
+<ToolShell title="Calculadora de comida para reuniones" description="Estima cuánta comida y bebida necesitas según invitados, tipo de evento, apetito y duración." path="/herramientas/calculadora-reuniones">
+  <form id="f" class="grid sm:grid-cols-2 gap-4" novalidate>
+    <div><label class="label" for="adults">Adultos</label><input class="field" id="adults" type="number" min="0" max="500" value="10" inputmode="numeric" /></div>
+    <div><label class="label" for="kids">Niños</label><input class="field" id="kids" type="number" min="0" max="500" value="3" inputmode="numeric" /></div>
+    <div><label class="label" for="event">Tipo de evento</label><select class="field" id="event"><option value="comida">Comida</option><option value="cena">Cena</option><option value="botanas">Botanas</option><option value="desayuno">Desayuno</option></select></div>
+    <div><label class="label" for="appetite">Apetito del grupo</label><select class="field" id="appetite"><option value="ligero">Ligero</option><option value="normal" selected>Normal</option><option value="alto">Alto</option></select></div>
+    <div><label class="label" for="hours">Duración (horas)</label><input class="field" id="hours" type="number" min="1" max="12" value="3" inputmode="numeric" /></div>
+  </form>
+  <div id="out" class="mt-6" aria-live="polite"></div>
+  <script>
+    import { gatheringPlan } from '../../lib/calc';
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const out = document.getElementById('out')!;
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    function run() {
+      const r = gatheringPlan({ adults: +$('adults').value || 0, kids: +$('kids').value || 0, event: $('event').value as any, appetite: $('appetite').value as any, hours: +$('hours').value || 1 });
+      if (r.portions === 0) { out.innerHTML = '<p>Escribe al menos un invitado.</p>'; return; }
+      out.innerHTML = `<p class="mb-2 font-semibold">Porciones equivalentes: ${r.portions}</p><table class="w-full text-sm"><tbody>` +
+        r.lines.map((l) => `<tr class="border-t"><td class="py-2 pr-2">${esc(l.item)}${l.note ? `<span class="text-stone-500"> (${esc(l.note)})</span>` : ''}</td><td class="py-2 font-bold text-right whitespace-nowrap">${l.amount} ${l.unit}</td></tr>`).join('') +
+        `<tr class="border-t"><td class="py-2">Bebidas</td><td class="py-2 font-bold text-right">${r.drinksLiters} L</td></tr></tbody></table>` +
+        `<ul class="list-disc ml-5 mt-4 text-sm text-stone-600">${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
+    }
+    document.getElementById('f')!.addEventListener('input', run); run();
+  </script>
+</ToolShell>

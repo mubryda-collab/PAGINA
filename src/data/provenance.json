@@ -1,0 +1,19 @@
+{
+  "nota": "Registro de procedencia y licencia de cada recurso visual. Toda imagen subida desde el panel se añade aquí con su origen y licencia.",
+  "recursos": [
+    {
+      "recurso": "Ilustraciones de portada de artículos y categorías (componente CoverArt.astro)",
+      "origen": "Generadas por código (SVG y degradados) dentro de este proyecto",
+      "autor": "Proyecto GuíaPráctica México",
+      "licencia": "Original, sin material de terceros",
+      "url_fuente": null
+    },
+    {
+      "recurso": "Emojis usados como iconografía",
+      "origen": "Caracteres Unicode que dibuja el sistema del visitante; no se distribuye ningún archivo de imagen",
+      "autor": "N/A",
+      "licencia": "No se incluye ningún archivo gráfico de terceros",
+      "url_fuente": null
+    }
+  ]
+}

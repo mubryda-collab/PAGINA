@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+const tools = [
+  ['/herramientas/calculadora-reuniones', '🍖', 'Comida para reuniones', 'Estima cuánta comida y bebida comprar según invitados, niños, apetito y duración.'],
+  ['/herramientas/presupuesto-cena', '💰', 'Presupuesto para cenas', 'Divide tu presupuesto en MXN por rubro y por persona, y compara contra lo planeado.'],
+  ['/herramientas/menu-semanal', '🗓️', 'Generador de menú semanal', 'Propone un menú variado con tope de costo y proteínas a evitar.'],
+  ['/herramientas/conversor-cocina', '⚖️', 'Conversor de medidas', 'Tazas, cucharadas, ml, gramos, onzas, libras y temperatura.'],
+];
+---
+<Layout title="Herramientas de cocina y organización" description="Calculadoras gratuitas: comida para reuniones, presupuesto de cenas en pesos mexicanos, menú semanal y conversor de medidas de cocina." canonicalPath="/herramientas">
+  <div class="max-w-4xl mx-auto px-4 pt-8">
+    <Breadcrumbs items={[{ name: 'Inicio', href: '/' }, { name: 'Herramientas' }]} />
+    <h1 class="font-serif text-4xl text-chile-osc mb-6">Herramientas</h1>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {tools.map(([h, e, t, d]) => <a href={h} class="card p-5 hover:shadow-md transition-shadow block"><span class="text-3xl" aria-hidden="true">{e}</span><span class="block font-serif text-xl mt-1">{t}</span><span class="block text-sm text-stone-600 mt-1">{d}</span></a>)}
+    </div>
+    <p class="mt-6 text-sm text-stone-600">Todo se calcula en tu navegador: no enviamos lo que escribes a ningún servidor.</p>
+  </div>
+</Layout>

@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Buscar recetas y artículos" description="Busca recetas, ideas de menú y guías de organización en GuíaPráctica México." canonicalPath="/buscar" noindex>
+  <div class="max-w-3xl mx-auto px-4 pt-8">
+    <h1 class="font-serif text-4xl text-chile-osc mb-4">Buscar</h1>
+    <form id="sf" role="search" class="flex gap-2">
+      <label for="q" class="sr-only">Buscar</label>
+      <input id="q" name="q" type="search" class="field" placeholder="Ej. frijoles, posada, desayuno…" maxlength="80" autofocus />
+      <button class="btn btn-primary">Buscar</button>
+    </form>
+    <p id="status" class="mt-4 text-sm text-stone-600" aria-live="polite"></p>
+    <ul id="results" class="mt-4 space-y-3"></ul>
+  </div>
+  <script>
+    type Item = { id: string; title: string; description: string; category: string; tags: string[]; body: string };
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const q = document.getElementById('q') as HTMLInputElement;
+    const status = document.getElementById('status')!; const list = document.getElementById('results')!;
+    let data: Item[] | null = null;
+    async function search() {
+      const terms = norm(q.value).split(/\s+/).filter((t) => t.length > 1);
+      if (!terms.length) { list.innerHTML = ''; status.textContent = ''; return; }
+      data ??= await (await fetch('/search-index.json')).json();
+      const scored = data!.map((it) => {
+        const t = norm(it.title), d = norm(it.description + ' ' + it.category + ' ' + it.tags.join(' ')), b = norm(it.body);
+        let s = 0; for (const w of terms) { if (t.includes(w)) s += 5; if (d.includes(w)) s += 3; if (b.includes(w)) s += 1; if (!t.includes(w) && !d.includes(w) && !b.includes(w)) return { it, s: 0 }; }
+        return { it, s };
+      }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+      status.textContent = scored.length ? `${scored.length} resultado${scored.length > 1 ? 's' : ''}` : 'No encontramos resultados. Prueba con otra palabra.';
+      list.innerHTML = scored.map(({ it }) => `<li class="card p-4"><a class="font-serif text-lg text-chile-osc hover:underline" href="/articulo/${encodeURIComponent(it.id)}">${esc(it.title)}</a><p class="text-xs text-stone-500">${esc(it.category)}</p><p class="text-sm mt-1">${esc(it.description)}</p></li>`).join('');
+    }
+    q.value = new URLSearchParams(location.search).get('q') ?? '';
+    document.getElementById('sf')!.addEventListener('submit', (e) => { e.preventDefault(); history.replaceState(null, '', `?q=${encodeURIComponent(q.value)}`); search(); });
+    q.addEventListener('input', search);
+    search();
+  </script>
+</Layout>

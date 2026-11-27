@@ -1,0 +1,39 @@
+---
+import ToolShell from '../../components/ToolShell.astro';
+import { INGREDIENTS } from '../../lib/calc';
+---
+<ToolShell title="Conversor de medidas de cocina" description="Convierte tazas, cucharadas, mililitros, gramos, onzas, libras y temperatura. Entre volumen y peso se usa la densidad aproximada del ingrediente." path="/herramientas/conversor-cocina">
+  <form id="f" class="grid sm:grid-cols-4 gap-4" novalidate>
+    <div class="sm:col-span-1"><label class="label" for="v">Cantidad</label><input class="field" id="v" type="number" step="any" value="1" inputmode="decimal" /></div>
+    {['from', 'to'].map((id, i) => (
+      <div><label class="label" for={id}>{i ? 'A' : 'De'}</label>
+        <select class="field" id={id}>
+          {[['taza', 'taza'], ['cda', 'cucharada'], ['cdta', 'cucharadita'], ['ml', 'ml'], ['l', 'litro'], ['g', 'gramo'], ['kg', 'kilo'], ['oz', 'onza'], ['lb', 'libra']].map(([v, l]) => <option value={v} selected={(i === 0 && v === 'taza') || (i === 1 && v === 'ml')}>{l}</option>)}
+        </select></div>
+    ))}
+    <div><label class="label" for="ing">Ingrediente</label>
+      <select class="field" id="ing"><option value="">(solo para volumen↔peso)</option>{INGREDIENTS.map((x) => <option value={x.gramsPerCup}>{x.label}</option>)}</select></div>
+    <div class="sm:col-span-4"><label class="label" for="cup">Tamaño de la taza</label>
+      <select class="field" id="cup"><option value="240">Estándar de recetas (240 ml)</option><option value="250">Taza medidora común en México (250 ml)</option></select></div>
+  </form>
+  <div id="out" class="mt-5 text-lg" aria-live="polite"></div>
+  <hr class="my-6 border-[#e7dcc6]" />
+  <h2 class="font-serif text-xl mb-2">Temperatura del horno</h2>
+  <div class="grid grid-cols-2 gap-4">
+    <div><label class="label" for="c">°C</label><input class="field" id="c" type="number" step="any" placeholder="180" inputmode="decimal" /></div>
+    <div><label class="label" for="fh">°F</label><input class="field" id="fh" type="number" step="any" placeholder="356" inputmode="decimal" /></div>
+  </div>
+  <script>
+    import { convert, cToF, fToC } from '../../lib/calc';
+    const g = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const out = document.getElementById('out')!;
+    const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString('es-MX');
+    function run() {
+      const r = convert(parseFloat(g('v').value), g('from').value as any, g('to').value as any, { cupMl: +g('cup').value, gramsPerCup: +g('ing').value || undefined });
+      out.textContent = r.result === null ? (r.message ?? '') : `${fmt(parseFloat(g('v').value))} ${g('from').selectedOptions[0].text} ≈ ${fmt(r.result)} ${g('to').selectedOptions[0].text}${r.approximate ? ' (aproximado: depende del ingrediente y de cómo llenes la taza)' : ''}`;
+    }
+    document.getElementById('f')!.addEventListener('input', run); run();
+    g('c').addEventListener('input', () => { g('fh').value = g('c').value === '' ? '' : String(Math.round(cToF(+g('c').value) * 10) / 10); });
+    g('fh').addEventListener('input', () => { g('c').value = g('fh').value === '' ? '' : String(Math.round(fToC(+g('fh').value) * 10) / 10); });
+  </script>
+</ToolShell>

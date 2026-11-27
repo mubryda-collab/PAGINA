@@ -1,0 +1,18 @@
+---
+import CoverArt from './CoverArt.astro';
+import { getCategory, formatDate } from '../lib/site';
+const { entry, i = 0 } = Astro.props;
+const d = entry.data;
+const cat = getCategory(d.category);
+---
+<article class="card overflow-hidden flex flex-col hover:shadow-lg transition-shadow fade-up" style={`animation-delay:${Math.min(i, 8) * 40}ms`}>
+  <a href={`/articulo/${entry.id}`} class="block" tabindex="-1" aria-hidden="true">
+    <CoverArt class="w-full h-40 object-cover" color={cat?.color} emoji={cat?.emoji} seed={entry.id.length + i} />
+  </a>
+  <div class="p-5 flex flex-col gap-2 flex-1">
+    {cat && <a href={`/categoria/${cat.slug}`} class="text-xs font-bold uppercase tracking-wider" style={`color:${cat.color}`}>{cat.name}</a>}
+    <h3 class="font-serif text-xl leading-snug"><a href={`/articulo/${entry.id}`} class="hover:underline">{d.title}</a></h3>
+    <p class="text-stone-600 text-sm flex-1">{d.description}</p>
+    <p class="text-xs text-stone-500">{formatDate(d.updated ?? d.published)}</p>
+  </div>
+</article>

@@ -1,0 +1,43 @@
+---
+import ToolShell from '../../components/ToolShell.astro';
+---
+<ToolShell title="Calculadora de presupuesto para cenas" description="Reparte tu presupuesto en pesos mexicanos por rubro y por persona, y compara contra lo que ya planeaste comprar." path="/herramientas/presupuesto-cena">
+  <form id="f" class="grid sm:grid-cols-3 gap-4" novalidate>
+    <div><label class="label" for="total">Presupuesto total (MXN)</label><input class="field" id="total" type="number" min="0" step="50" value="2500" inputmode="decimal" /></div>
+    <div><label class="label" for="people">Personas</label><input class="field" id="people" type="number" min="1" value="8" inputmode="numeric" /></div>
+    <div><label class="label" for="cont">Imprevistos (%)</label><input class="field" id="cont" type="number" min="0" max="50" value="10" inputmode="numeric" /></div>
+  </form>
+  <h2 class="font-serif text-xl mt-6 mb-2">Lo que ya planeas comprar</h2>
+  <div id="items" class="space-y-2"></div>
+  <button id="add" type="button" class="btn btn-ghost mt-2 !py-1.5">+ Añadir concepto</button>
+  <div id="out" class="mt-6" aria-live="polite"></div>
+  <script>
+    import { budgetPlan, mxn } from '../../lib/calc';
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const items = document.getElementById('items')!;
+    const out = document.getElementById('out')!;
+    function addRow(name = '', cost = '') {
+      const d = document.createElement('div'); d.className = 'flex gap-2';
+      d.innerHTML = `<input class="field" data-n aria-label="Concepto" placeholder="Concepto (ej. pavo)" maxlength="40"><input class="field !w-32" data-c aria-label="Costo en MXN" type="number" min="0" step="10" placeholder="MXN" inputmode="decimal"><button type="button" class="btn btn-ghost !py-1 !px-3" aria-label="Quitar">✕</button>`;
+      (d.querySelector('[data-n]') as HTMLInputElement).value = name; (d.querySelector('[data-c]') as HTMLInputElement).value = cost;
+      d.querySelector('button')!.addEventListener('click', () => { d.remove(); run(); });
+      items.appendChild(d);
+    }
+    function run() {
+      const list = [...items.children].map((r) => ({ name: (r.querySelector('[data-n]') as HTMLInputElement).value, cost: parseFloat((r.querySelector('[data-c]') as HTMLInputElement).value) || 0 }));
+      const r = budgetPlan({ total: +$('total').value || 0, people: +$('people').value || 1, contingencyPct: +$('cont').value || 0, items: list });
+      const rows = r.suggested.map((s) => `<tr class="border-t"><td class="py-1.5">${s.label} <span class="text-stone-500">(${s.pct}%)</span></td><td class="py-1.5 text-right font-semibold">${mxn(s.amount)}</td></tr>`).join('');
+      out.innerHTML = `<div class="grid sm:grid-cols-3 gap-3 text-center mb-4">
+        <div class="rounded-xl bg-arena p-3"><p class="text-xs">Por persona</p><p class="text-xl font-bold">${mxn(r.perPerson)}</p></div>
+        <div class="rounded-xl bg-arena p-3"><p class="text-xs">Reserva para imprevistos</p><p class="text-xl font-bold">${mxn(r.contingency)}</p></div>
+        <div class="rounded-xl ${r.overBudget ? 'bg-red-100' : 'bg-green-100'} p-3"><p class="text-xs">${r.overBudget ? 'Te pasas por' : 'Te sobra'}</p><p class="text-xl font-bold">${mxn(Math.abs(r.remaining))}</p></div></div>
+        <p class="font-semibold mb-1">Reparto sugerido del presupuesto disponible (${mxn(r.usable)})</p><table class="w-full text-sm"><tbody>${rows}</tbody></table>
+        <p class="text-sm text-stone-600 mt-3">Planeado: ${mxn(r.planned)}. El reparto por porcentajes es una guía general, no una regla.</p>`;
+    }
+    addRow('Plato fuerte', '1200'); addRow('Postre', '300');
+    document.getElementById('f')!.addEventListener('input', run);
+    items.addEventListener('input', run);
+    document.getElementById('add')!.addEventListener('click', () => addRow());
+    run();
+  </script>
+</ToolShell>

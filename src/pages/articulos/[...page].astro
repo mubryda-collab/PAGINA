@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Ad from '../../components/Ad.astro';
+import { getPublished } from '../../lib/articles';
+export async function getStaticPaths({ paginate }: any) {
+  return paginate(await getPublished(), { pageSize: 9 });
+}
+const { page } = Astro.props;
+const n = page.currentPage;
+const path = n === 1 ? '/articulos' : `/articulos/${n}`;
+---
+<Layout title={n === 1 ? 'Todos los artículos' : `Artículos, página ${n}`} description="Recetas económicas, comidas fáciles, postres, desayunos y organización de comidas para tu casa en México." canonicalPath={path}>
+  <div class="max-w-6xl mx-auto px-4 pt-8">
+    <Breadcrumbs items={[{ name: 'Inicio', href: '/' }, { name: 'Artículos' }]} />
+    <h1 class="font-serif text-4xl text-chile-osc mb-6">Artículos</h1>
+    <Ad position="top" />
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {page.data.map((e: any, i: number) => <ArticleCard entry={e} i={i} />)}
+    </div>
+    {page.lastPage > 1 && (
+      <nav class="flex justify-between mt-10" aria-label="Paginación">
+        {page.url.prev ? <a class="btn btn-ghost" rel="prev" href={page.url.prev}>← Anteriores</a> : <span />}
+        <span class="self-center text-sm text-stone-600">Página {n} de {page.lastPage}</span>
+        {page.url.next ? <a class="btn btn-ghost" rel="next" href={page.url.next}>Siguientes →</a> : <span />}
+      </nav>
+    )}
+  </div>
+</Layout>

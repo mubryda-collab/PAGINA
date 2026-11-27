@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Ad from '../components/Ad.astro';
+import { getPublished } from '../lib/articles';
+import { categories, SITE } from '../lib/site';
+const all = await getPublished();
+const [hero, ...rest] = all;
+---
+<Layout title={`${SITE.name}: recetas económicas y organización de comidas`} description="Recetas económicas, comidas fáciles, ideas para posadas y Navidad, y herramientas para calcular porciones y presupuesto. Hecho para cocinas mexicanas." canonicalPath="/">
+  <section class="bg-gradient-to-b from-[#fff3e0] to-crema border-b border-[#f0e2c6]">
+    <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16 grid gap-8 lg:grid-cols-5 items-center">
+      <div class="lg:col-span-3 fade-up">
+        <p class="text-sm font-bold tracking-widest text-nopal uppercase mb-3">Cocina práctica · Presupuesto real</p>
+        <h1 class="font-serif text-4xl sm:text-5xl leading-tight text-chile-osc">Comer rico en casa sin que se te vaya el gasto</h1>
+        <p class="mt-4 text-lg text-stone-700 max-w-xl">Recetas de diario, ideas para posadas y cenas de fin de año, y calculadoras para saber cuánto comprar y cuánto gastar.</p>
+        <form action="/buscar" method="get" role="search" class="mt-6 flex gap-2 max-w-lg">
+          <label for="q-hero" class="sr-only">Buscar recetas y artículos</label>
+          <input id="q-hero" name="q" type="search" required maxlength="80" placeholder="Ej. frijoles, posada, presupuesto…" class="field" />
+          <button class="btn btn-primary">Buscar</button>
+        </form>
+        <div class="mt-5 flex flex-wrap gap-2 text-sm">
+          <a class="btn btn-ghost !py-1.5" href="/herramientas">🧮 Herramientas</a>
+          <a class="btn btn-ghost !py-1.5" href="/categoria/navidad-y-ano-nuevo">🎄 Navidad</a>
+          <a class="btn btn-ghost !py-1.5" href="/categoria/recetas-economicas">💸 Económicas</a>
+        </div>
+      </div>
+      {hero && (
+        <div class="lg:col-span-2"><ArticleCard entry={hero} /></div>
+      )}
+    </div>
+  </section>
+
+  <div class="max-w-6xl mx-auto px-4"><Ad position="top" /></div>
+
+  <section class="max-w-6xl mx-auto px-4 mt-10" aria-labelledby="cats">
+    <h2 id="cats" class="font-serif text-2xl mb-4">Categorías</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {categories.map((c) => (
+        <a href={`/categoria/${c.slug}`} class="card p-4 hover:shadow-md transition-shadow block">
+          <span class="text-3xl" aria-hidden="true">{c.emoji}</span>
+          <span class="block font-bold mt-1" style={`color:${c.color}`}>{c.name}</span>
+          <span class="block text-xs text-stone-600 mt-1">{c.description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-4 mt-12" aria-labelledby="ultimos">
+    <div class="flex items-end justify-between mb-4"><h2 id="ultimos" class="font-serif text-2xl">Lo más reciente</h2><a href="/articulos" class="text-chile font-semibold text-sm hover:underline">Ver todos →</a></div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {rest.slice(0, 6).map((e, i) => <ArticleCard entry={e} i={i} />)}
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-4 mt-12" aria-labelledby="tools">
+    <h2 id="tools" class="font-serif text-2xl mb-4">Herramientas que sí calculan</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {[
+        ['/herramientas/calculadora-reuniones', '🍖', 'Comida para reuniones', 'Cuánta comida y bebida comprar según invitados.'],
+        ['/herramientas/presupuesto-cena', '💰', 'Presupuesto de cena', 'Reparte tu presupuesto en MXN por rubro y por persona.'],
+        ['/herramientas/menu-semanal', '🗓️', 'Menú semanal', 'Genera un menú variado con tope de costo.'],
+        ['/herramientas/conversor-cocina', '⚖️', 'Conversor de medidas', 'Tazas, cucharadas, gramos, onzas y °C/°F.'],
+      ].map(([href, emoji, t, d]) => (
+        <a href={href} class="card p-5 hover:shadow-md transition-shadow block"><span class="text-3xl" aria-hidden="true">{emoji}</span><span class="block font-serif text-lg mt-1">{t}</span><span class="block text-sm text-stone-600">{d}</span></a>
+      ))}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,21 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { L } from '../lib/legal';
+---
+<LegalPage title="Términos y condiciones" description="Condiciones de uso de GuíaPráctica México: contenido informativo, uso de las herramientas, propiedad intelectual y limitación de responsabilidad." path="/terminos-y-condiciones">
+  <h2>1. Aceptación</h2>
+  <p>Al usar este sitio aceptas estos términos. Si no estás de acuerdo, no lo uses.</p>
+  <h2>2. Naturaleza del contenido</h2>
+  <p>El contenido es informativo y general. Las recetas, cantidades y calculadoras son <strong>orientativas</strong>. No sustituyen la asesoría de un profesional de la salud o de la nutrición. Si tú o alguien en tu casa tiene alergias o condiciones médicas, adapta las recetas bajo indicación profesional.</p>
+  <h2>3. Uso permitido</h2>
+  <p>Puedes usar el sitio para fines personales. No puedes copiar de forma masiva su contenido, intentar vulnerar su seguridad ni usarlo para fines ilícitos.</p>
+  <h2>4. Propiedad intelectual</h2>
+  <p>Los textos y elementos del sitio están protegidos. Consulta la <a href="/derechos-de-autor">política de derechos de autor</a>.</p>
+  <h2>5. Enlaces externos</h2>
+  <p>El sitio puede enlazar a terceros. No somos responsables de su contenido.</p>
+  <h2>6. Limitación de responsabilidad</h2>
+  <p>Hacemos un esfuerzo razonable por mantener el contenido correcto, pero no garantizamos que esté libre de errores. El uso de la información es bajo tu propia responsabilidad.</p>
+  <h2>7. Ley aplicable</h2>
+  <p>Estos términos se rigen por las leyes de México. Titular del sitio: <strong>{L.responsable}</strong>.</p>
+  <p><em>Punto a revisar con un profesional: jurisdicción y cláusulas de responsabilidad.</em></p>
+</LegalPage>

@@ -1,0 +1,23 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { L } from '../lib/legal';
+---
+<LegalPage title="Aviso de privacidad" description="Cómo se tratan los datos personales en GuíaPráctica México: responsable, datos recabados, finalidades y derechos ARCO." path="/aviso-de-privacidad">
+  <h2>1. Responsable</h2>
+  <p>El responsable del tratamiento de tus datos personales es <strong>{L.responsable}</strong>, con domicilio en <strong>{L.domicilio}</strong>. Contacto: <strong>{L.correo}</strong>.</p>
+  <h2>2. Datos que se recaban</h2>
+  <ul>
+    <li><strong>Navegación y cookies:</strong> datos técnicos como tipo de navegador y páginas visitadas, solo si aceptas cookies de analítica o publicidad.</li>
+    <li><strong>Correo electrónico:</strong> únicamente si nos escribes por iniciativa propia.</li>
+    <li>Las herramientas del sitio (calculadoras, menú) funcionan en tu navegador y <strong>no envían</strong> lo que escribes a nuestros servidores.</li>
+  </ul>
+  <h2>3. Finalidades</h2>
+  <p>Responder tus mensajes, mantener la seguridad del sitio, medir el uso del sitio (con tu consentimiento) y mostrar publicidad (con tu consentimiento).</p>
+  <h2>4. Terceros</h2>
+  <p>Si aceptas cookies, tus datos de navegación pueden ser tratados por Google (Google Analytics y Google AdSense) conforme a sus propias políticas. Consulta nuestra <a href="/politica-de-cookies">política de cookies</a> y <a href="/politica-de-publicidad">política de publicidad</a>.</p>
+  <h2>5. Derechos ARCO</h2>
+  <p>Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición, y revocar tu consentimiento, escribiendo a <strong>{L.correo}</strong>. Indica tu nombre, el derecho que deseas ejercer y una forma de contacto.</p>
+  <h2>6. Cambios</h2>
+  <p>Este aviso puede actualizarse; la fecha de última actualización aparece arriba.</p>
+  <p><em>Puntos a revisar con un profesional: identificación del responsable, cumplimiento de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares y modalidad del aviso (integral/simplificado).</em></p>
+</LegalPage>

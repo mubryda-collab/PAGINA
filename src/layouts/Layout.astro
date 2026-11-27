@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import { SITE, categories } from '../lib/site';
+import legal from '../data/legal.json';
+
+interface Props { title: string; description: string; canonicalPath?: string; type?: 'website' | 'article'; noindex?: boolean; jsonLd?: object[]; published?: Date; updated?: Date; }
+const { title, description, type = 'website', noindex = false, jsonLd = [], published, updated } = Astro.props;
+const path = Astro.props.canonicalPath ?? Astro.url.pathname;
+const canonical = new URL(path === '/' ? '/' : path.replace(/\/$/, ''), Astro.site).toString();
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const og = new URL('/og-default.png', Astro.site).toString();
+const nav = [
+  { href: '/articulos', label: 'Artículos' },
+  { href: '/herramientas', label: 'Herramientas' },
+  { href: '/buscar', label: 'Buscar' },
+  { href: '/sobre-nosotros', label: 'Quiénes somos' },
+];
+const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: Astro.site?.toString() };
+const cfg = { ga4: SITE.ga4, adsEnabled: SITE.ads.enabled, adsClient: SITE.ads.client, autoAds: SITE.ads.autoAds };
+const hasOptional = !!SITE.ga4 || SITE.ads.enabled;
+---
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+  <meta name="theme-color" content="#b91c1c" />
+  {SITE.searchConsoleToken && <meta name="google-site-verification" content={SITE.searchConsoleToken} />}
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  {published && <meta property="article:published_time" content={published.toISOString()} />}
+  {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  {[orgLd, ...jsonLd].map((j) => <script type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
+</head>
+<body class="min-h-screen flex flex-col">
+  <a href="#contenido" class="skip">Saltar al contenido</a>
+  <header class="bg-white/90 backdrop-blur border-b border-[#e7dcc6] sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
+      <a href="/" class="font-serif text-xl sm:text-2xl font-bold text-chile-osc leading-none">Guía<span class="text-nopal">Práctica</span> <span class="text-xs font-sans font-semibold tracking-widest text-stone-500 align-middle">MÉXICO</span></a>
+      <nav aria-label="Principal" class="hidden md:flex gap-5 ml-auto text-sm font-semibold">
+        {nav.map((n) => <a class="hover:text-chile" href={n.href}>{n.label}</a>)}
+      </nav>
+      <form action="/buscar" method="get" role="search" class="hidden sm:flex ml-auto md:ml-2">
+        <label for="q-head" class="sr-only">Buscar recetas y artículos</label>
+        <input id="q-head" name="q" type="search" placeholder="Buscar recetas…" class="field !py-1.5 !w-44 lg:!w-56" maxlength="80" />
+      </form>
+      <details class="md:hidden ml-auto relative">
+        <summary class="btn btn-ghost !py-1.5 list-none" aria-label="Abrir menú">☰ Menú</summary>
+        <div class="absolute right-0 mt-2 w-60 card p-3 flex flex-col gap-2 shadow-xl">
+          {nav.map((n) => <a class="py-1.5 font-semibold" href={n.href}>{n.label}</a>)}
+          <hr class="border-[#e7dcc6]" />
+          {categories.map((c) => <a class="py-1 text-sm" href={`/categoria/${c.slug}`}>{c.emoji} {c.name}</a>)}
+        </div>
+      </details>
+    </div>
+    <div class="hidden md:block border-t border-[#f0e7d4] bg-[#fffaf0]">
+      <div class="max-w-6xl mx-auto px-4 py-1.5 flex gap-4 overflow-x-auto text-sm">
+        {categories.map((c) => <a class="whitespace-nowrap hover:text-chile" href={`/categoria/${c.slug}`}>{c.emoji} {c.name}</a>)}
+      </div>
+    </div>
+  </header>
+  <main id="contenido" class="flex-1"><slot /></main>
+  <footer class="bg-stone-900 text-stone-300 mt-16">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+      <div>
+        <p class="font-serif text-lg text-white mb-2">{SITE.name}</p>
+        <p>{SITE.tagline}. Contenido editorial independiente.</p>
+      </div>
+      <div><p class="font-bold text-white mb-2">Explora</p><ul class="space-y-1">
+        {categories.slice(0, 5).map((c) => <li><a class="hover:underline" href={`/categoria/${c.slug}`}>{c.name}</a></li>)}
+      </ul></div>
+      <div><p class="font-bold text-white mb-2">Herramientas</p><ul class="space-y-1">
+        <li><a class="hover:underline" href="/herramientas/calculadora-reuniones">Comida para reuniones</a></li>
+        <li><a class="hover:underline" href="/herramientas/presupuesto-cena">Presupuesto de cena</a></li>
+        <li><a class="hover:underline" href="/herramientas/menu-semanal">Menú semanal</a></li>
+        <li><a class="hover:underline" href="/herramientas/conversor-cocina">Conversor de medidas</a></li>
+      </ul></div>
+      <div><p class="font-bold text-white mb-2">Legal</p><ul class="space-y-1">
+        <li><a class="hover:underline" href="/aviso-de-privacidad">Aviso de privacidad</a></li>
+        <li><a class="hover:underline" href="/politica-de-cookies">Política de cookies</a></li>
+        <li><a class="hover:underline" href="/politica-de-publicidad">Política de publicidad</a></li>
+        <li><a class="hover:underline" href="/terminos-y-condiciones">Términos y condiciones</a></li>
+        <li><a class="hover:underline" href="/derechos-de-autor">Derechos de autor</a></li>
+        <li><a class="hover:underline" href="/contacto">Contacto</a></li>
+        <li><a class="hover:underline" href="#" data-cookie-prefs>Preferencias de cookies</a></li>
+      </ul></div>
+    </div>
+    <p class="text-center text-xs text-stone-500 pb-6 px-4">© {new Date().getFullYear()} {SITE.name}. Las recetas y cantidades son orientativas; adáptalas a tu cocina y a las necesidades de salud de tu familia.</p>
+  </footer>
+
+  <div id="cookie-banner" class="hidden fixed bottom-0 inset-x-0 z-50 p-3" role="dialog" aria-label="Preferencias de cookies">
+    <div class="max-w-3xl mx-auto card shadow-2xl p-4 text-sm">
+      <p class="mb-3">Usamos cookies necesarias para que el sitio funcione. Con tu permiso, también cookies de <strong>analítica</strong> y <strong>publicidad</strong>. Puedes cambiar tu decisión cuando quieras. <a class="underline" href="/politica-de-cookies">Más información</a>.</p>
+      <div id="cookie-panel" class="hidden mb-3 space-y-2">
+        <label class="flex gap-2"><input type="checkbox" checked disabled /> Necesarias (siempre activas)</label>
+        <label class="flex gap-2"><input id="c-analytics" type="checkbox" /> Analítica (Google Analytics 4)</label>
+        <label class="flex gap-2"><input id="c-ads" type="checkbox" /> Publicidad (Google AdSense)</label>
+        <button id="cookie-save" class="btn btn-ghost !py-1.5">Guardar selección</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="cookie-accept" class="btn btn-primary !py-1.5">Aceptar todo</button>
+        <button id="cookie-reject" class="btn btn-ghost !py-1.5">Solo necesarias</button>
+        <button id="cookie-config" class="btn btn-ghost !py-1.5">Configurar</button>
+      </div>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="gp-config" set:html={JSON.stringify(cfg)} />
+  <script>import '../scripts/consent';</script>
+</body>
+</html>

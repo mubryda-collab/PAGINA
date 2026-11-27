@@ -1,0 +1,10 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { L } from '../lib/legal';
+---
+<LegalPage title="Contacto" description="Escríbenos para sugerencias, correcciones, publicidad o ejercer tus derechos sobre datos personales en GuíaPráctica México." path="/contacto">
+  <p>Para sugerencias, correcciones de artículos o dudas sobre privacidad, escríbenos por correo:</p>
+  <p>{L.hasEmail ? <a href={`mailto:${L.correo}`}>{L.correo}</a> : <mark>{L.correo}</mark>}</p>
+  <p>Si detectas un error en una receta o cantidad, avísanos con el enlace del artículo y lo revisaremos.</p>
+  <p>No tenemos formulario de contacto para no recabar datos innecesarios. Consulta el <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+</LegalPage>
